@@ -22,3 +22,19 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - tvOS 27
 - watchOS 27
 - visionOS 27
+
+## Interface
+
+### ISO_3166_1
+
+- `ISO.3166.1` (enum)
+- `ISO.3166.1.Alpha2` (struct)
+- `ISO.3166.1.Alpha2.Error` (enum)
+- `ISO.3166.1.Alpha3` (struct)
+- `ISO.3166.1.Alpha3.Error` (enum)
+- `ISO.3166.1.Code` (enum)
+- `ISO.3166.1.Error` (enum)
+- `ISO.3166.1.Exceptional` (struct)
+- `ISO.3166.1.Exceptional.Error` (enum)
+- `ISO.3166.1.Numeric` (struct)
+- `ISO.3166.1.Numeric.Error` (enum)

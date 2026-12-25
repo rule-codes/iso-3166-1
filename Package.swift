@@ -15,13 +15,17 @@ let package = Package(
         .library(name: "ISO 3166-1", targets: ["ISO 3166-1"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/iso-3166", branch: "main")
+        .package(url: "https://github.com/rule-codes/iso-3166", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ascii", branch: "main"),
     ],
     targets: [
         .target(
             name: "ISO 3166-1",
             dependencies: [
-                .product(name: "ISO 3166", package: "iso-3166")
+                .product(name: "ISO 3166", package: "iso-3166"),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
+                .product(name: "ASCII", package: "ascii"),
             ]
         ),
         .testTarget(
