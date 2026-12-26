@@ -8,25 +8,12 @@ extension ISO.`3166`.`1` {
         public let value: String
 
         public init(_ value: some StringProtocol) throws(Error) {
-            guard value.allSatisfy({ $0.isASCII }) else {
-                throw Alpha3.Error.invalidCharacters(String(value))
-            }
-
-            let normalized = value.lowercased()
-
-            guard normalized.count == 3 else {
-                throw Alpha3.Error.invalidCodeLength(normalized.count)
-            }
-
-            guard normalized.allSatisfy({ $0.ascii.isLetter }) else {
-                throw Alpha3.Error.invalidCharacters(normalized)
-            }
-
-            guard Self.validCodes.contains(normalized) else {
-                throw Alpha3.Error.invalidAlpha3Code(normalized)
-            }
-
-            self.value = normalized
+            self.value = try Self.validCodes.member(
+                value,
+                cased: { $0.lowercased() },
+                where: { $0.ascii.isLetter },
+                else: Error.init
+            )
         }
     }
 }
