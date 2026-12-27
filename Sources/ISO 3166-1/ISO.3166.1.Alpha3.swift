@@ -1,32 +1,37 @@
-import ASCII
 import Standard_Library_Extensions
 
 extension ISO.`3166`.`1` {
 
-    public struct Alpha3: Sendable, Equatable, Hashable {
+    public struct Alpha3: Sendable {
 
         public let value: String
 
+        internal let country: Country
+
+        internal init(country: Country) {
+            self.value = country.alpha3
+            self.country = country
+        }
+
         public init(_ value: some StringProtocol) throws(Error) {
-            self.value = try Self.validCodes.member(
-                value,
-                cased: { $0.lowercased() },
-                where: { $0.ascii.isLetter },
-                else: Error.init
-            )
+            guard
+                let key = Key(value),
+                let country = Country(alpha3: key)
+            else { throw Error(Set<String>.Refusal(letters: value, count: 3)) }
+            self.init(country: country)
         }
     }
 }
 
-extension ISO.`3166`.`1`.Alpha3 {
+extension ISO.`3166`.`1`.Alpha3: Hashable {
 
-    internal init(unchecked value: String) {
-        self.value = value
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.country == rhs.country
     }
 
-    internal static let validCodes: Set<String> = {
-        Set(allCases.map { $0.value })
-    }()
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(country)
+    }
 }
 
 extension ISO.`3166`.`1`.Alpha3: CustomStringConvertible {
@@ -52,10 +57,6 @@ extension ISO.`3166`.`1`.Alpha3: CustomStringConvertible {
 extension ISO.`3166`.`1`.Alpha3 {
 
     public init(_ alpha2: ISO.`3166`.`1`.Alpha2) {
-
-        guard let alpha3 = ISO.`3166`.`1`.alpha2ToAlpha3[alpha2] else {
-            preconditionFailure()
-        }
-        self = alpha3
+        self.init(country: alpha2.country)
     }
 }

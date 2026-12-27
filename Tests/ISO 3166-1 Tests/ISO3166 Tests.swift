@@ -528,4 +528,18 @@ extension `ISO.3166 Tests`.Test.Integration {
             try ISO.`3166`.`1`.Code("000")
         }
     }
+
+    @Test
+    func `Code: A text of another length than 2 or 3 is refused by its count`() {
+        for text in ["", "n", "nlds"] {
+            #expect(throws: ISO.`3166`.`1`.Error.invalidCodeLength(text.count)) { try ISO.`3166`.`1`.Code(text) }
+        }
+    }
+
+    @Test
+    func `Code: A text that is neither all letters nor all digits is refused by its characters`() {
+        for text in ["n1", "12", "nl1", "52a", "5-8"] {
+            #expect(throws: ISO.`3166`.`1`.Error.invalidCharacters(text)) { try ISO.`3166`.`1`.Code(text) }
+        }
+    }
 }

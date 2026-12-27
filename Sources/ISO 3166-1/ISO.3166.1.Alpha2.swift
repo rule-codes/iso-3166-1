@@ -1,32 +1,37 @@
-import ASCII
 import Standard_Library_Extensions
 
 extension ISO.`3166`.`1` {
 
-    public struct Alpha2: Sendable, Equatable, Hashable {
+    public struct Alpha2: Sendable {
 
         public let value: String
 
+        internal let country: Country
+
+        internal init(country: Country) {
+            self.value = country.alpha2
+            self.country = country
+        }
+
         public init(_ value: some StringProtocol) throws(Error) {
-            self.value = try Self.validCodes.member(
-                value,
-                cased: { $0.lowercased() },
-                where: { $0.ascii.isLetter },
-                else: Error.init
-            )
+            guard
+                let key = Key(value),
+                let country = Country(alpha2: key)
+            else { throw Error(Set<String>.Refusal(letters: value, count: 2)) }
+            self.init(country: country)
         }
     }
 }
 
-extension ISO.`3166`.`1`.Alpha2 {
+extension ISO.`3166`.`1`.Alpha2: Hashable {
 
-    internal init(unchecked value: String) {
-        self.value = value
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.country == rhs.country
     }
 
-    internal static let validCodes: Set<String> = {
-        Set(allCases.map { $0.value })
-    }()
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(country)
+    }
 }
 
 extension ISO.`3166`.`1`.Alpha2: CustomStringConvertible {
@@ -52,18 +57,10 @@ extension ISO.`3166`.`1`.Alpha2: CustomStringConvertible {
 extension ISO.`3166`.`1`.Alpha2 {
 
     public init(_ alpha3: ISO.`3166`.`1`.Alpha3) {
-
-        guard let alpha2 = ISO.`3166`.`1`.alpha3ToAlpha2[alpha3] else {
-            preconditionFailure()
-        }
-        self = alpha2
+        self.init(country: alpha3.country)
     }
 
     public init(_ numeric: ISO.`3166`.`1`.Numeric) {
-
-        guard let alpha2 = ISO.`3166`.`1`.numericToAlpha2[numeric] else {
-            preconditionFailure()
-        }
-        self = alpha2
+        self.init(country: numeric.country)
     }
 }

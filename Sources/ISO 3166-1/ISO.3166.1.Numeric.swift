@@ -3,29 +3,36 @@ import Standard_Library_Extensions
 
 extension ISO.`3166`.`1` {
 
-    public struct Numeric: Sendable, Equatable, Hashable {
+    public struct Numeric: Sendable {
 
         public let value: String
 
+        internal let country: Country
+
+        internal init(country: Country) {
+            self.value = country.numeric
+            self.country = country
+        }
+
         public init(_ value: some StringProtocol) throws(Error) {
-            self.value = try Self.validCodes.member(
-                value,
-                where: { $0.ascii.isDigit },
-                else: Error.init
-            )
+            guard
+                let key = Key(value),
+                let country = Country(numeric: key)
+            else { throw Error(Set<String>.Refusal(of: String(value), count: 3, where: { $0.ascii.isDigit })) }
+            self.init(country: country)
         }
     }
 }
 
-extension ISO.`3166`.`1`.Numeric {
+extension ISO.`3166`.`1`.Numeric: Hashable {
 
-    internal init(unchecked value: String) {
-        self.value = value
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.country == rhs.country
     }
 
-    internal static let validCodes: Set<String> = {
-        Set(allCases.map { $0.value })
-    }()
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(country)
+    }
 }
 
 extension ISO.`3166`.`1`.Numeric: CustomStringConvertible {
@@ -51,10 +58,6 @@ extension ISO.`3166`.`1`.Numeric: CustomStringConvertible {
 extension ISO.`3166`.`1`.Numeric {
 
     public init(_ alpha2: ISO.`3166`.`1`.Alpha2) {
-
-        guard let numeric = ISO.`3166`.`1`.alpha2ToNumeric[alpha2] else {
-            preconditionFailure()
-        }
-        self = numeric
+        self.init(country: alpha2.country)
     }
 }

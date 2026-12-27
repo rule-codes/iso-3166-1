@@ -29,5 +29,17 @@ extension `Code Table Consistency Tests` {
             }
         }
 
+        @Test
+        func `every code is written once and reads back as itself`() throws {
+            for alpha2 in ISO.`3166`.`1`.Alpha2.allCases {
+                #expect(try ISO.`3166`.`1`.Alpha2(alpha2.value) == alpha2)
+            }
+            for alpha3 in ISO.`3166`.`1`.Alpha3.allCases {
+                #expect(try ISO.`3166`.`1`.Alpha3(alpha3.value) == alpha3)
+            }
+            for numeric in ISO.`3166`.`1`.Numeric.allCases {
+                #expect(try ISO.`3166`.`1`.Numeric(numeric.value) == numeric)
+            }
+        }
     }
 }
