@@ -24,6 +24,16 @@ extension `Exceptional Tests` {
         }
 
         @Test
+        func `a code of the wrong shape is refused for its shape`() {
+            #expect(throws: ISO.`3166`.`1`.Exceptional.Error.invalidCodeLength(3)) {
+                try ISO.`3166`.`1`.Exceptional("eur")
+            }
+            #expect(throws: ISO.`3166`.`1`.Exceptional.Error.invalidCharacters("u1")) {
+                try ISO.`3166`.`1`.Exceptional("u1")
+            }
+        }
+
+        @Test
         func `an exceptional code encodes as one string and decoding checks it`() throws {
             let data = try JSONEncoder().encode(try ISO.`3166`.`1`.Exceptional("UK"))
             #expect(String(decoding: data, as: UTF8.self) == "\"uk\"")
