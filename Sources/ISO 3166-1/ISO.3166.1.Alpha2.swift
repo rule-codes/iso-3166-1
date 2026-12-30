@@ -4,12 +4,9 @@ extension ISO.`3166`.`1` {
 
     public struct Alpha2: Sendable {
 
-        public let value: String
-
         internal let country: Country
 
         internal init(country: Country) {
-            self.value = country.alpha2
             self.country = country
         }
 
@@ -21,6 +18,10 @@ extension ISO.`3166`.`1` {
             self.init(country: country)
         }
     }
+}
+
+extension ISO.`3166`.`1`.Alpha2 {
+    public var value: String { country.alpha2 }
 }
 
 extension ISO.`3166`.`1`.Alpha2: Hashable {

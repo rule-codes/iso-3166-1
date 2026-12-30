@@ -5,12 +5,9 @@ extension ISO.`3166`.`1` {
 
     public struct Numeric: Sendable {
 
-        public let value: String
-
         internal let country: Country
 
         internal init(country: Country) {
-            self.value = country.numeric
             self.country = country
         }
 
@@ -22,6 +19,10 @@ extension ISO.`3166`.`1` {
             self.init(country: country)
         }
     }
+}
+
+extension ISO.`3166`.`1`.Numeric {
+    public var value: String { country.numeric }
 }
 
 extension ISO.`3166`.`1`.Numeric: Hashable {
